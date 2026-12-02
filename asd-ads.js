@@ -176,7 +176,7 @@
           var rail = d.createElement('div'); rail.className = 'asdrail'; d.body.appendChild(rail);
           var x = d.createElement('button'); x.className = 'asdrail-x'; x.setAttribute('aria-label', 'Закрыть'); x.innerHTML = '&times;'; rail.appendChild(x);
           var holder = d.createElement('div'); rail.appendChild(holder);
-          var used = {}, cur = null, seen = false, visible = false, lastSwap = 0;
+          var used = {}, viewed = {}, cur = null, seen = false, visible = false, lastSwap = 0;
           var nextCamp = function () {
             var rest = sideList.filter(function (c) { return !used[c.id]; });
             if (!rest.length) { used = {}; rest = sideList.slice(); }
@@ -185,7 +185,7 @@
           var show = function (c) {
             var h = render(c, 'side'); if (!h) return;
             holder.style.opacity = 0;
-            setTimeout(function () { holder.innerHTML = h; holder.style.opacity = 1; cur = c; lastSwap = Date.now(); log('view', c, 'side'); }, 250);
+            setTimeout(function () { holder.innerHTML = h; holder.style.opacity = 1; cur = c; lastSwap = Date.now(); if (!viewed[c.id]) { viewed[c.id] = 1; log('view', c, 'side'); } }, 250);
           };
           holder.style.transition = 'opacity .25s';
           var place = function () {
@@ -196,7 +196,7 @@
             if (ok && !seen) { seen = true; used = {}; show(nextCamp()); }
           };
           w.addEventListener('scroll', place, { passive: true }); w.addEventListener('resize', place); place();
-          setInterval(function () { if (visible && cur && Date.now() - lastSwap > 20000 && sideList.length > 1) show(nextCamp()); }, 4000);
+          setInterval(function () { if (visible && d.visibilityState !== 'hidden' && cur && Date.now() - lastSwap > 20000 && sideList.length > 1) show(nextCamp()); }, 4000);
           x.addEventListener('click', function () { rail.remove(); try { w.sessionStorage.setItem('asdads_rail_closed', '1'); } catch (e) {} });
           rail.addEventListener('click', function (ev) { if (cur && ev.target.closest && ev.target.closest('a')) log('click', cur, 'side'); });
         }
